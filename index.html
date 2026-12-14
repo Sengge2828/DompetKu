@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DompetKu - Pencatat Pengeluaran Mahasiswa</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: #f1ecdf;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #1f3da8;
+      font-style: italic;
+    }
+
+    header p {
+      color: #6b6b6b;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: #1a1a1a;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #6b6b6b;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e0d9c8;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #faf8f3;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #1f3da8;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #1f3da8;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #18328a;
+    }
+
+    /* Ringkasan */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .summary-item {
+      background: #f8f5ed;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .summary-item .label {
+      font-size: 0.8rem;
+      color: #6b6b6b;
+    }
+
+    .summary-item .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1f3da8;
+      margin-top: 4px;
+    }
+
+    /* List Pengeluaran */
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .expense-item:last-child {
+      border-bottom: none;
+    }
+
+    .expense-info .nominal {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .expense-info .detail {
+      font-size: 0.8rem;
+      color: #6b6b6b;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      background: #e8eeff;
+      color: #1f3da8;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #9a9a9a;
+      padding: 20px 0;
+      font-size: 0.95rem;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #e74c3c;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: auto;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>DompetKu</h1>
+      <p>Pencatat Pengeluaran Harian Mahasiswa</p>
+    </header>
+
+    <!-- Form Input -->
+    <div class="card">
+      <h2>➕ Catat Pengeluaran</h2>
+      <form id="expenseForm">
+        <div class="form-group">
+          <label>Nominal (Rp)</label>
+          <input type="number" id="nominal" placeholder="Contoh: 15000" required min="1">
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="kategori" required>
+            <option value="">-- Pilih Kategori --</option>
+            <option value="Makan">🍔 Makan</option>
+            <option value="Transport">🛵 Transport</option>
+            <option value="Hiburan">🎮 Hiburan</option>
+            <option value="Kuliah">📚 Kuliah</option>
+            <option value="Lainnya">📦 Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Keterangan (opsional)</label>
+          <input type="text" id="keterangan" placeholder="Contoh: Makan siang di kantin">
+        </div>
+        <button type="submit">Simpan Pengeluaran</button>
+      </form>
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="card">
+      <h2>📊 Ringkasan</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label">Hari Ini</div>
+          <div class="value" id="totalHari">Rp 0</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Bulan Ini</div>
+          <div class="value" id="totalBulan">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daftar Pengeluaran -->
+    <div class="card">
+      <h2>📝 Riwayat Pengeluaran</h2>
+      <div id="expenseList">
+        <div class="empty">Belum ada pengeluaran tercatat</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ambil data dari localStorage
+    let expenses = JSON.parse(localStorage.getItem('dompetku')) || [];
+
+    // Format Rupiah
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+    // Render daftar & ringkasan
+    function render() {
+      const list = document.getElementById('expenseList');
+      const today = new Date().toISOString().slice(0, 10);
+      const thisMonth = new Date().toISOString().slice(0, 7);
+
+      // Hitung total
+      let totalHari = 0;
+      let totalBulan = 0;
+
+      expenses.forEach(e => {
+        if (e.tanggal === today) totalHari += e.nominal;
+        if (e.tanggal.startsWith(thisMonth)) totalBulan += e.nominal;
+      });
+
+      document.getElementById('totalHari').textContent = formatRupiah(totalHari);
+      document.getElementById('totalBulan').textContent = formatRupiah(totalBulan);
+
+      // Render list
+      if (expenses.length === 0) {
+        list.innerHTML = '<div class="empty">Belum ada pengeluaran tercatat</div>';
+        return;
+      }
+
+      // Urutkan terbaru di atas
+      const sorted = [...expenses].reverse();
+
+      list.innerHTML = sorted.map((e, index) => `
+        <div class="expense-item">
+          <div class="expense-info">
+            <div class="nominal">${formatRupiah(e.nominal)}</div>
+            <div class="detail">${e.keterangan || '-'} • ${e.tanggal}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge">${e.kategori}</span>
+            <button class="delete-btn" onclick="hapus(${expenses.length - 1 - index})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Tambah pengeluaran
+    document.getElementById('expenseForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nominal = parseInt(document.getElementById('nominal').value);
+      const kategori = document.getElementById('kategori').value;
+      const keterangan = document.getElementById('keterangan').value;
+      const tanggal = new Date().toISOString().slice(0, 10);
+
+      expenses.push({ nominal, kategori, keterangan, tanggal });
+      localStorage.setItem('dompetku', JSON.stringify(expenses));
+
+      // Reset form
+      this.reset();
+      render();
+    });
+
+    // Hapus pengeluaran
+    function hapus(index) {
+      if (confirm('Yakin ingin menghapus pengeluaran ini?')) {
+        expenses.splice(index, 1);
+        localStorage.setItem('dompetku', JSON.stringify(expenses));
+        render();
+      }
+    }
+
+    // Render pertama kali
+    render();
+  </script>
+</body>
+</html>
